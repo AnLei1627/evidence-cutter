@@ -1,0 +1,19 @@
+// Backend for Evidence cutter: Google sign-in check, Claude calls, feedback. Setup steps: docs/setup.md
+// This repo is public. Never put keys or anyone's email here; they are Worker secrets:
+//   ANTHROPIC_API_KEY, ALLOWED_EMAILS, ADMIN_EMAILS, ADMIN_TOKEN (optional, for scripts/feedback)
+{
+  "name": "evidence-cutter",
+  "main": "src/index.js",
+  "compatibility_date": "2026-07-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [{ "name": "DESK", "class_name": "Desk" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Desk"] }],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://anlei1627.github.io",
+    // Public identifier, the same Google client TutorBoard uses
+    "GOOGLE_CLIENT_ID": "713192241319-fi73bdefja78qb8u9jbmh0u8n7ln1tj8.apps.googleusercontent.com",
+    "MODEL": "claude-sonnet-5-6",
+    "DAILY_CALLS": "60"
+  }
+}

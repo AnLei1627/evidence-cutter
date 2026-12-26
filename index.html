@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Evidence cutter</title>
-<meta name="claude:search" content="A debate card cutter with single card, article finder, extract and settings sections. Extract keeps only a card's tag and highlighted words. The article finder searches the web for sources that prove a claim. Paste a source link, article text and a claim, and Claude writes the tag and citation and marks the card with highlighting, underlining and boxed bold emphasis. A citation box lists the author, qualifications, article, publication, date and link and labels missing parts. Cards open in an editor on a white page, collect into a case, and copy or download for Word. Also known as an evidence or card cutting tool for policy, LD and PF.">
+<meta name="claude:search" content="A policy, LD and PF debate card cutter with single card, article finder, extract and settings sections. Paste an article and a claim, and Claude writes the tag and citation and marks the card with highlighting, underlining and boxed bold. The finder searches the web for articles that prove a claim and grades them. Extract keeps only a card's tag and highlighted words. Cards collect into a case and copy to Word. A Feedback button sends a note about any part of the page. Also known as an evidence cutter.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
 <style>
@@ -19,7 +19,7 @@ small{font-size:14px;color:var(--soft)}h2{font-size:20px;line-height:1.15;margin
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#off{background:var(--wash);padding:10px max(16px,2.5vw)}#off p{max-width:1320px;margin:auto;font-size:15px}#off a{color:inherit}
+#off{background:var(--wash);padding:10px max(16px,2.5vw)}#off .row{max-width:1320px;margin:auto;min-height:44px}#off p{margin:0;font-size:15px}#gbtn{color-scheme:light;min-height:44px;display:grid;align-items:center}
 header{background:var(--top);padding:18px max(16px,2.5vw) 0}header>div{max-width:1320px;margin:auto}
 h1{font-size:34px;line-height:1.05;font-weight:800;margin:0 0 12px}
 nav{display:flex;flex-wrap:wrap;gap:4px}nav button{border:0;background:none;border-radius:4px 4px 0 0;padding:0 14px}nav [aria-pressed=true]{background:var(--bg)}
@@ -37,8 +37,8 @@ details{border-top:1.5px solid var(--line);padding-top:10px}summary{cursor:point
 #xin{min-height:90px;margin-top:6px;border:1.5px dashed var(--line);border-radius:4px;padding:11px;color:var(--soft)}#xin.full{max-height:340px;overflow:auto;background:#fff;color:#000;color-scheme:light;font:11pt/1.35 "Times New Roman",Tinos,Times,serif}#xin p{margin:0 0 8px}#xin .t{font-size:13pt;font-weight:700}#xin span{text-decoration:underline}#xin .e{font-weight:700}#xin .h{background:var(--hl,#ff0)}#xout{background:#fff;color:#000;color-scheme:light;border:1.5px solid var(--line);padding:clamp(16px,3vw,32px);font:11pt/1.45 "Times New Roman",Tinos,Times,serif;min-height:120px;overflow-wrap:anywhere}#xout h3{font-size:13pt;line-height:1.2;margin:0 0 4px}#xout p{margin:0 0 16px}#xout p:last-child{margin:0}
 .stat{margin:0;font-size:15px;min-height:23px}.bad{color:var(--warn);font-weight:600}.hint{margin:0;font-size:15px;color:var(--soft)}
 </style>
-<header><div><div class="row"><h1 class="grow">Evidence cutter</h1><button id="pin" aria-pressed="false">Pin</button></div><nav id="nav" aria-label="Views"><button data-v="one">Single card</button><button data-v="finder">Article finder</button><button data-v="extract">Extract</button><button data-v="set">Settings</button></nav></div></header>
-<div id="off" hidden><p>Cutting cards, finding articles and looking up citations use Claude, so they only work in <a href="https://claude.ai/artifact/PZq4sdCt3AQ5WAPBH2DcfQ">the Claude version of this page</a>. Here you can mark cards by hand, extract and copy.</p></div>
+<header><div><div class="row"><h1 class="grow">Evidence cutter</h1><button id="fbopen">Feedback</button></div><nav id="nav" aria-label="Views"><button data-v="one">Single card</button><button data-v="finder">Article finder</button><button data-v="extract">Extract</button><button data-v="set">Settings</button></nav></div></header>
+<div id="off" hidden><div class="row"><p id="who" class="grow" role="status">Sign in to cut cards, find articles and look up citations. Marking by hand, Extract and copying work without it.</p><div id="gbtn"></div><button id="out" hidden>Sign out</button></div></div>
 <main>
 <section class="pane">
 <form id="f" class="pane">
@@ -90,7 +90,9 @@ details{border-top:1.5px solid var(--line);padding-top:10px}summary{cursor:point
 <label>Author size, pt<input id="zauth" type="number" min="6" max="30" value="13"></label><label>Citation size, pt<input id="zcite" type="number" min="4" max="20" value="11"></label></div>
 <label class="ck"><input type="checkbox" id="h4" checked>Tags as Heading 4, for Word’s navigation pane</label>
 <label class="ck"><input type="checkbox" id="para" checked>Keep the source’s paragraph breaks</label>
+<label class="ck" id="shakel" hidden><input type="checkbox" id="shake" checked>Shake the phone to give feedback</label>
 <p class="hint">Mode, density, initials and paragraph breaks apply to the next card you cut. The rest change every card at once.</p>
+<div id="inbox" hidden><div class="row"><h2 class="grow">Feedback inbox</h2><button id="inall">Copy all for Claude</button><button id="inre">Refresh</button></div><p class="hint" id="inmsg" style="margin:0"></p><ul id="inl"></ul></div>
 </div>
 <div class="row"><p id="status" class="stat grow" role="status"></p><button id="stop" hidden>Stop</button></div>
 <details id="how"><summary>Grab an article in one click</summary>
@@ -124,18 +126,28 @@ details{border-top:1.5px solid var(--line);padding-top:10px}summary{cursor:point
 </section>
 </main>
 <style>
-#veil{position:fixed;inset:0;z-index:20;cursor:crosshair}
-#pins{position:fixed;z-index:30;right:16px;bottom:16px;width:min(380px,calc(100vw - 32px));max-height:50vh;overflow:auto;background:var(--bg);border:2px solid var(--ink);border-radius:6px;padding:12px 14px;display:grid;gap:10px}
-#pins ol{order:1;margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px}#pins li{display:flex;gap:8px;align-items:center}#pins li span:nth-child(2){flex:1;overflow-wrap:anywhere}
-.badge{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#d1006c;color:#fff;font-weight:800;font-size:14px}body>.badge{position:absolute;z-index:19;pointer-events:none}
+#veil{position:fixed;inset:0;z-index:40;cursor:crosshair}#veil p{position:fixed;top:10px;left:50%;transform:translateX(-50%);margin:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:4px;font-weight:600;width:max-content;max-width:calc(100vw - 32px)}
+#fb{border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);padding:18px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}#fb::backdrop{background:rgb(0 0 0/.5)}
+#fb form,#fbask{display:grid;gap:14px}#fb textarea{min-height:130px}#fbimg{max-width:100%;max-height:240px;border:1.5px solid var(--line);display:block;margin:auto}#parts{display:grid;gap:6px;font-size:15px}#parts li{display:flex;gap:8px;align-items:center}#parts span{flex:1;overflow-wrap:anywhere}
+#mine{display:grid;gap:8px;font-size:15px}#mine small{display:block}
+#inbox{display:grid;gap:16px;border-top:1.5px solid var(--line);padding-top:16px}#inl{display:grid;gap:18px}#inl li{display:grid;gap:8px;border-top:1.5px solid var(--line);padding-top:12px}#inl p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#inl img{max-width:100%;max-height:320px;border:1.5px solid var(--line)}
 </style>
-<div id="veil" hidden></div>
-<div id="pins" role="region" aria-label="Pins" hidden><b>Pins</b><p class="hint" id="pinhint"></p><ol id="pinl"></ol><div class="row"><button class="go" id="pincopy">Copy for Claude</button><button id="pinclear">Clear</button><button id="pindone">Done</button></div><p class="hint" id="pinmsg" role="status"></p></div>
+<div id="veil" hidden><p>Click the part you mean. Esc to go back.</p></div>
+<dialog id="fb" aria-labelledby="fbh">
+<div id="fbask"><h2>Shake to give feedback</h2><p class="hint" style="margin:0">Report a problem or suggest something?</p><div class="row"><button class="go" id="fbyes">Give feedback</button><button id="fbno">Cancel</button></div></div>
+<form id="fbform"><h2 id="fbh">Feedback</h2>
+<label>What should change?<textarea id="fbtext" maxlength="8000" placeholder="What went wrong, or what would you add? Say where you were, what you did and what you expected."></textarea></label>
+<div class="row"><button type="button" id="fbpoint">Point at a part of the page</button></div><ul id="parts"></ul>
+<div id="fbshot" hidden><label class="ck"><input type="checkbox" id="fbinc" checked>Include a screenshot of the page</label><img id="fbimg" alt="Screenshot that will be sent"></div>
+<p class="stat" id="fbmsg" role="status"></p>
+<div class="row"><button class="go grow" id="fbsend">Send</button><button type="button" id="fbclose">Close</button></div>
+<div id="fbmine" hidden><b>Your earlier feedback</b><ul id="mine"></ul></div></form>
+</dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),U=1,H=2,E=4,HEX={cyan:'#00ffff',yellow:'#ffff00',green:'#00ff00',purple:'#d9b8ff'};
-const IN=['fclaim','fdate','fkind','url','claim','tag','text','rclaim','mode','dens','hl','sig','ztag','zbody','zauth','zcite'],CK=['verb','h4','para'];
+const IN=['fclaim','fdate','fkind','url','claim','tag','text','rclaim','mode','dens','hl','sig','ztag','zbody','zauth','zcite'],CK=['verb','h4','para','shake'];
 let card=null,undo=[],redo=[],meta=null,kase=[],queue=[],view='one',old=null,olds=[],ctl=null,sample=null,dl=null,lib=null,shelf=[],busy=false,paused=false,step1=false,look=null,uid=Date.now();
 const nid=()=>'c'+(uid++).toString(36);
 
@@ -271,7 +283,7 @@ $('find').onclick=()=>{const url=$('url').value.trim(),t=split($('text').value).
   const no=PARTS.filter(p=>!look.ct[p[1]]).map(p=>p[2]);return no.length?'Citation found, with gaps: '+no.join(', ')+'.':'Citation found.'})};
 const metaCite=x=>{const m=x||{},a=String(m.author||'').split(/,| and /)[0].trim().split(/\s+/),d=new Date(m.date||NaN),ok=!isNaN(d);return{first:a.slice(0,-1).join(' '),last:a[a.length-1]||'',etal:/,| and /.test(m.author||''),title:m.title||'',publication:m.site||'',year:ok?String(d.getFullYear()):'',date:ok?`${d.getMonth()+1}-${d.getDate()}-${d.getFullYear()}`:''}};
 const ERR={not_granted:'Claude was not allowed on this page. You can still mark by hand.',rate_limited:'Claude is busy or you reached a usage limit. Try again later.',session_expired:'Sign in to Claude again, then retry.',refused:'Claude declined to cut this text.',prompt_too_large:'The article is too long. Paste only the section you need.',cancelled:'Stopped.'};
-const why=e=>e&&e.say||ERR[e&&e.code]||'Something went wrong while asking Claude. Try again.',oops=t=>({say:t}),NOAI='Claude isn’t available here. Open the page in Claude while signed in, or mark by hand.',FATAL=['cancelled','not_granted','rate_limited','session_expired','sampling_disabled'];
+const why=e=>e&&e.say||ERR[e&&e.code]||'Something went wrong while asking Claude. Try again.',oops=t=>({say:t}),NOAI=window.claude?'Claude isn’t available here. Open the page in Claude while signed in, or mark by hand.':'Sign in at the top of the page first, or mark by hand.',FATAL=['cancelled','not_granted','rate_limited','session_expired','sampling_disabled'];
 async function cutOne(j,signal,tell){const a=j.whole||split(j.text);if(!j.cite&&look&&look.key===key(j.url,a.join('\n'))){const{key:_,...c}=look;j={...j,cite:c}}if(a.join('').length<150)throw oops('That is too short to cut. Paste the full text.');if(new Blob(a).size>220000)throw oops(ERR.prompt_too_large);
  let n=0;const lim=await sample.limits().catch(()=>null),web=!j.cite&&!!(lim&&lim.webSearch);
  const jobs=[sample(cutPrompt(j,a),{signal,cache:false,onText:({text})=>{const k=(text.match(/^\s*\[\d+\]/gm)||[]).length;if(k>n){n=k;tell(k+' passages marked')}}})];
@@ -512,23 +524,67 @@ $('xopen').onclick=()=>{xb=keepB([{...mk([card.tag])[0],h4:1},...mk([card.ca+car
 $('xcopy').onclick=()=>{const F="font-family:'Times New Roman',serif;color:#000;",T=$('h4').checked?'h4':'p';let ok=false;const h=e=>{e.preventDefault();e.clipboardData.setData('text/html',xs.map(x=>`<${T} style="${F}font-size:${z('ztag')}pt;font-weight:bold;margin:10pt 0 0"><b>${esc(x.tag)}</b></${T}>`+(x.text?`<p style="${F}font-size:11pt;margin:0 0 8pt">${esc(x.text)}</p>`:'')).join(''));e.clipboardData.setData('text/plain',xs.map(x=>x.tag+(x.text?'\n'+x.text:'')).join('\n\n'));ok=true};
  document.addEventListener('copy',h);const s=getSelection(),r=document.createRange();r.selectNodeContents($('xout'));s.removeAllRanges();s.addRange(r);try{document.execCommand('copy')}catch{}document.removeEventListener('copy',h);s.removeAllRanges();stat(ok?'Copied.':'Copying was blocked here. Select the text and copy it by hand.',!ok)};
 
-/* ---------- pins: name any part of the page ---------- */
-let pins=[];const AREA=[['#pins','pin panel'],['header','top menu'],['#cbox','Citation box'],['#how','grab an article section'],['#f','cutting form'],['#batch','Batch queue'],['#finder','Article finder section'],['#extract','Extract section'],['#recut','Recut form'],['#lib','Library'],['#set','Settings'],['#bar','toolbar above the card'],['#paper','card'],['#imp','Improve this card box']];
+/* ---------- website version: Google sign-in and Claude through our own server ---------- */
+const API='https://evidence-cutter.anlei-tutorboard.workers.dev',GID='713192241319-fi73bdefja78qb8u9jbmh0u8n7ln1tj8.apps.googleusercontent.com',SITE=!window.claude,VERSION='2026-12-26';
+let me=null;const tok=()=>{try{return localStorage.getItem('ec.session')||''}catch{return''}},setTok=t=>{try{t?localStorage.setItem('ec.session',t):localStorage.removeItem('ec.session')}catch{}};
+async function api(path,o={}){let q;try{q=await fetch(API+path,{method:o.body?'POST':'GET',signal:o.signal,headers:{...(o.body?{'Content-Type':'application/json'}:{}),...(tok()?{Authorization:'Bearer '+tok()}:{})},body:o.body&&JSON.stringify(o.body)})}catch(e){throw e.name==='AbortError'?{code:'cancelled'}:{code:'offline',say:'The site’s server could not be reached. Check your connection and try again.'}}
+ if(!q.ok){const e=await q.json().catch(()=>({}));if(q.status===401&&tok())signedOut('Your sign-in has expired. Sign in again.');throw{code:e.code||'upstream_error',say:e.say,status:q.status}}return q}
+/* Same shape as Claude's own sample() in an artifact, so the rest of the page does not care which one it has. */
+const remote=Object.assign(async(prompt,o={})=>{const q=await api('/ask',{body:{prompt,webSearch:!!o.webSearch},signal:o.signal}),rd=q.body.pipeThrough(new TextDecoderStream()).getReader();let buf='',text='',tail='',end=null;
+ try{for(;;){const{value,done}=await rd.read();if(done)break;buf+=value;let i;while((i=buf.indexOf('\n\n'))>=0){const x=JSON.parse(buf.slice(6,i));buf=buf.slice(i+2);if(x.error)throw x.error;if(x.search){text+='\n';tail=''}if(x.d){text+=x.d;tail+=x.d;o.onText&&o.onText({text,delta:x.d})}if(x.done)end=x}}}catch(e){throw e&&e.name==='AbortError'?{code:'cancelled'}:e&&e.code?e:{code:'upstream_error',say:'The connection dropped partway. Try again.'}}
+ if(!end)throw{code:'upstream_error',say:'The answer was cut off. Try again.'};return{text,tail,truncated:end.truncated,sources:end.sources}},
+ {limits:async()=>({webSearch:{maxSearches:8}}),json:async(p,o)=>{const x=await remote(p,o);for(const t of[x.tail,x.text]){const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a>=0&&b>a)try{return JSON.parse(t.slice(a,b+1))}catch{}}throw{code:'invalid_json',say:'The answer came back garbled. Try again.'}}});
+function signedIn(w){me=w;sample=remote;$('who').textContent='Signed in as '+(w.name||w.email)+'.';$('gbtn').hidden=true;$('out').hidden=false;$('inbox').hidden=w.role!=='admin';if(w.role==='admin')loadInbox();flush()}
+function signedOut(t){me=null;setTok('');sample=null;$('who').textContent=t||'Signed out. Marking by hand, Extract and copying still work.';$('gbtn').hidden=false;$('out').hidden=true;$('inbox').hidden=true}
+$('out').onclick=()=>{signedOut();window.google?.accounts?.id?.disableAutoSelect()};
+async function gotGoogle(x){$('who').textContent='Signing in…';try{const w=await(await api('/login',{body:{credential:x.credential}})).json();setTok(w.token);signedIn(w)}catch(e){signedOut(e.say||'Sign-in did not work. Try again.')}}
+function googleButton(){const g=document.createElement('script');g.src='https://accounts.google.com/gsi/client';g.async=true;g.onload=()=>{google.accounts.id.initialize({client_id:GID,callback:gotGoogle});google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large',text:'signin_with'})};g.onerror=()=>{$('who').textContent='Google sign-in could not load. Check your connection or ad blocker, then reload.'};document.head.append(g)}
+async function startSite(){$('off').hidden=false;dl={save:async({filename,data})=>{const a=el('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}};$('docx').hidden=$('docall').hidden=!window.JSZip;
+ let up=null;try{up=await(await fetch(API+'/health')).json()}catch{}if(!up||!up.ready){$('who').replaceChildren('Sign-in is not open yet. Until then, cutting cards and finding articles work in ',Object.assign(el('a','the Claude version'),{href:'https://claude.ai/artifact/PZq4sdCt3AQ5WAPBH2DcfQ'}),'. Marking by hand, Extract and copying work here.');return}
+ googleButton();if(tok())try{signedIn(await(await api('/me')).json())}catch(e){if(e.status!==401)signedOut(e.say)}}
+
+/* ---------- feedback: button, Ctrl+Cmd/Alt+R or a shake; screenshot, point at a part, send, keep until sent ---------- */
+const AREA=[['header','top menu'],['#off','sign-in bar'],['#cbox','Citation box'],['#how','grab an article section'],['#f','cutting form'],['#batch','Batch queue'],['#finder','Article finder section'],['#extract','Extract section'],['#recut','Recut form'],['#lib','Library'],['#inbox','Feedback inbox'],['#set','Settings'],['#bar','toolbar above the card'],['#paper','card'],['#imp','Improve this card box']];
 function nameOf(e){const txt=x=>(x||'').replace(/\s+/g,' ').trim(),T=e.tagName,own=e.labels&&e.labels[0]?txt([...e.labels[0].childNodes].filter(n=>n!==e&&!(n.contains&&n.contains(e))).map(n=>n.textContent).join(' ')):'';
  const kind=T==='BUTTON'?'button':T==='SELECT'?'menu':T==='INPUT'&&e.type==='checkbox'?'checkbox':T==='INPUT'||T==='TEXTAREA'||e.isContentEditable?'box':T==='A'?'link':T==='SUMMARY'?'expander':'text';
  const n=(own||txt(e.getAttribute('aria-label'))||txt(e.textContent)||e.id||T.toLowerCase()),a=AREA.find(([q])=>e.closest(q)),u=e.closest('.under');
  return'“'+(n.length>60?n.slice(0,60)+'…':n)+'” '+kind+', in the '+(u?'“'+txt(u.querySelector('h2').textContent)+'” section':a?a[1]:'page')+(e.id?' (id: '+e.id+')':'')}
-function place(){for(const p of pins){const b=p.e.isConnected&&p.e.getBoundingClientRect(),on=b&&b.width>0;p.b.hidden=!on;if(on){p.b.style.left=Math.max(2,b.left+scrollX-9)+'px';p.b.style.top=Math.max(2,b.top+scrollY-11)+'px'}}}
-function drawP(){$('pinhint').textContent=pins.length?'Paste the copied text into the chat and add your question.':'Click any button or part of the page to see its name.';$('pincopy').disabled=$('pinclear').disabled=!pins.length;
- $('pinl').replaceChildren(...pins.map((p,i)=>{p.b.textContent=i+1;const li=el('li');li.append(el('span',i+1,'badge'),el('span',p.n),btn('Remove',()=>{p.b.remove();pins.splice(i,1);drawP()},'Remove pin '+(i+1)));return li}));place()}
-function pinMode(on){$('veil').hidden=$('pins').hidden=!on;$('pin').setAttribute('aria-pressed',on);$('pin').textContent=on?'Pinning':'Pin';$('pinmsg').textContent='';if(on)drawP();else{for(const p of pins)p.b.remove();pins=[]}}
-$('pin').onclick=()=>pinMode(true);$('pindone').onclick=()=>{pinMode(false);$('pin').focus()};$('pinclear').onclick=()=>{for(const p of pins)p.b.remove();pins=[];drawP()};
-$('veil').onclick=v=>{$('veil').hidden=true;const h=document.elementFromPoint(v.clientX,v.clientY);$('veil').hidden=false;if(!h||h===document.body||h===document.documentElement)return;
- let e=h.closest('button,select,input,textarea,a,summary,[contenteditable],[contenteditable="plaintext-only"]')||h.closest('label')?.control||h.closest('p,li,h1,h2,dt,dd,b,small,span')||h;if(e.id==='pin'){pinMode(false);return}
- if(/^(MAIN|SECTION|HEADER|FORM|DIV|NAV)$/.test(e.tagName)&&!e.isContentEditable){$('pinmsg').textContent='Nothing there. Click right on a button or some text.';return}
- $('pinmsg').textContent='';if(!pins.some(p=>p.e===e)){const b=el('span','','badge');document.body.append(b);pins.push({e,b,n:nameOf(e)})}drawP()};
-$('pincopy').onclick=()=>navigator.clipboard.writeText('About the Evidence cutter artifact:\n'+pins.map((p,i)=>'Pin '+(i+1)+': '+p.n).join('\n')+'\nMy question: ').then(()=>$('pinmsg').textContent='Copied. Paste it into the chat.',()=>$('pinmsg').textContent='Copying was blocked here. Select the names above and copy them.');
-addEventListener('scroll',place,{passive:true});addEventListener('resize',place);addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pins').hidden)pinMode(false)});
+let parts=[],shot='',trail=[];const fmsg=(t,bad)=>{$('fbmsg').textContent=t;$('fbmsg').classList.toggle('bad',!!bad)};
+new MutationObserver(()=>{const t=$('status').textContent;if(t&&!/, \d+ s$/.test(t)&&trail[trail.length-1]!==t){trail.push(t.slice(0,160));trail=trail.slice(-12)}}).observe($('status'),{childList:true,characterData:true,subtree:true});
+const lib2=u=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=no;document.head.append(x)});
+async function snapPage(){if(!SITE)return'';try{if(!window.htmlToImage)await lib2('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js');
+ const w=innerWidth,h=innerHeight,c=await htmlToImage.toCanvas(document.body,{width:w,height:h,pixelRatio:1,skipFonts:true,backgroundColor:getComputedStyle(document.body).backgroundColor,style:{transform:`translate(${-scrollX}px,${-scrollY}px)`,transformOrigin:'0 0',width:document.body.offsetWidth+'px'},filter:n=>!['fb','veil','gbtn'].includes(n.id)&&n.tagName!=='SCRIPT'});return c.toDataURL('image/jpeg',.7)}catch{return''}}
+function drawParts(){$('parts').replaceChildren(...parts.map((p,i)=>{const li=el('li');li.append(el('span',p),btn('Remove',()=>{parts.splice(i,1);drawParts()},'Remove '+p));return li}))}
+async function openFb(asked){if($('fb').open)return;parts=[];shot='';drawParts();fmsg('');$('fbshot').hidden=true;$('fbmine').hidden=true;const pic=snapPage();$('fbask').hidden=!asked;$('fbform').hidden=!!asked;$('fbsend').textContent=SITE?'Send':'Copy for Claude';if(asked)await pic;$('fb').showModal();if(!asked)$('fbtext').focus();
+ if(SITE&&!me)fmsg('Sign in first, or write it now and it will be sent after you sign in.');else if(me){const n=box().length;if(n)fmsg(n+' waiting to be sent.');api('/feedback/mine').then(q=>q.json()).then(({reports:L})=>{$('fbmine').hidden=!L.length;$('mine').replaceChildren(...L.slice(0,8).map(f=>{const li=el('li',f.text.slice(0,120));li.append(el('small',f.status==='done'?'Done'+(f.note?': '+f.note:''):'Received'));return li}))}).catch(()=>{})}
+ shot=await pic;if(shot){$('fbimg').src=shot;$('fbshot').hidden=false}}
+$('fbopen').onclick=()=>{askMotion();openFb()};$('fbyes').onclick=()=>{$('fbask').hidden=true;$('fbform').hidden=false;$('fbtext').focus()};$('fbno').onclick=$('fbclose').onclick=()=>$('fb').close();
+const back=()=>{$('veil').hidden=true;$('fb').showModal()};$('fbpoint').onclick=()=>{$('fb').close();$('veil').hidden=false};
+$('veil').onclick=v=>{$('veil').hidden=true;const h=document.elementFromPoint(v.clientX,v.clientY),e=h&&(h.closest('button,select,input,textarea,a,summary,[contenteditable]')||h.closest('label')?.control||h.closest('p,li,h1,h2,dt,dd,b,small,span'));if(e){const n=nameOf(e);if(!parts.includes(n))parts.push(n);drawParts()}back()};
+const about=()=>[...parts.map(p=>'Pointed at: '+p),'Section: '+view,'Version: '+VERSION,'Screen: '+innerWidth+'×'+innerHeight,'Browser: '+navigator.userAgent,...(trail.length?['Recent messages on the page:',...trail.map(t=>'- '+t)]:[])].join('\n');
+/* Outbox: saved on this device first, removed only once the server has it. */
+const box=()=>{try{const b=JSON.parse(localStorage.getItem('ec.outbox'));return Array.isArray(b)?b:[]}catch{return[]}},setBox=b=>{for(const x of[b,b.map(f=>({...f,shot:''}))])try{localStorage.setItem('ec.outbox',JSON.stringify(x));return true}catch{}return false};
+let flushing=false;async function flush(){if(flushing||!me)return;flushing=true;try{for(const f of box()){try{await api('/feedback',{body:f})}catch(e){if(!e.status||[401,403,429].includes(e.status)||e.status>=500)break}setBox(box().filter(x=>x.id!==f.id))}}finally{flushing=false}}
+$('fbform').onsubmit=async e=>{e.preventDefault();const t=$('fbtext').value.trim();if(!t){fmsg('Write something first.',1);$('fbtext').focus();return}
+ if(!SITE){navigator.clipboard.writeText('Feedback on Evidence cutter:\n'+t+'\n\n'+parts.map(p=>'Pointed at: '+p).join('\n')).then(()=>{fmsg('Copied. Paste it into the chat with Claude.');$('fbtext').value=''},()=>fmsg('Copying was blocked here. Select your text and copy it by hand.',1));return}
+ const f={id:'evidence-'+crypto.randomUUID(),text:t,context:about(),created_at:new Date().toISOString(),shot:$('fbinc').checked?shot:''};if(!setBox([...box(),f])){fmsg('This browser would not save it, so it was not sent. Copy your text and try again.',1);return}
+ $('fbtext').value='';parts=[];drawParts();$('fbsend').disabled=true;fmsg('Sending…');await flush();$('fbsend').disabled=false;fmsg(box().some(x=>x.id===f.id)?'Saved on this device. It will be sent once you are signed in and online.':'Sent. Thank you!')};
+addEventListener('online',flush);document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('veil').hidden){back();return}if(e.ctrlKey&&(e.metaKey||e.altKey)&&e.key.toLowerCase()==='r'){e.preventDefault();openFb()}});
+/* Shake: three strong jolts within a second. iPhones need one tap of the Feedback button first, to allow motion. */
+let jolts=[],listening=false;function onMotion(e){const a=e.acceleration;if(!a||a.x==null||!$('shake').checked||$('fb').open||!$('veil').hidden||document.activeElement?.closest?.('input,textarea,[contenteditable]'))return;if(Math.hypot(a.x,a.y,a.z)<16)return;const t=Date.now();if(t-(jolts[jolts.length-1]||0)<90)return;jolts=[...jolts.filter(x=>t-x<1000),t];if(jolts.length>=3){jolts=[];openFb(true)}}
+function listen(){if(!listening){listening=true;addEventListener('devicemotion',onMotion)}}
+function askMotion(){if(SITE&&$('shake').checked&&typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().then(x=>{if(x==='granted'){listen();localStorage.setItem('ec.motion','1')}}).catch(()=>{})}
+if(SITE&&typeof DeviceMotionEvent!=='undefined'&&matchMedia('(pointer:coarse)').matches){$('shakel').hidden=false;listen();try{if(localStorage.getItem('ec.motion'))addEventListener('click',askMotion,{once:true})}catch{}}
+
+/* ---------- feedback inbox, for the site owner ---------- */
+let inbox=[];const forClaude=L=>L.map(f=>'Feedback '+f.id.replace('evidence-','').slice(0,8)+' ('+f.created_at.slice(0,10)+')\n'+f.text+'\n'+f.context).join('\n\n---\n\n');
+async function loadInbox(){$('inmsg').textContent='Loading…';try{inbox=(await(await api('/feedback')).json()).reports;drawInbox()}catch(e){$('inmsg').textContent=e.say||'The inbox could not be loaded.'}}
+function drawInbox(){$('inmsg').textContent=inbox.length?inbox.length+' open':'No open feedback.';$('inall').disabled=!inbox.length;
+ $('inl').replaceChildren(...inbox.map(f=>{const li=el('li'),d=el('details'),r=el('div','','row'),n=el('input');li.append(el('p',f.text),el('small',f.email+', '+new Date(f.received).toLocaleString()));if(f.has_shot){const b=btn('Show screenshot',async()=>{try{const i=el('img');i.alt='Screenshot sent with the feedback';i.src=URL.createObjectURL(await(await api('/feedback/'+f.id+'/shot')).blob());b.replaceWith(i)}catch{$('inmsg').textContent='The screenshot could not be loaded.'}});li.append(b)}
+  d.append(el('summary','Details'),el('p',f.context));n.placeholder='What you changed (they will see this)';n.setAttribute('aria-label','Reply');n.className='grow';n.style.width='auto';
+  r.append(n,btn('Mark done',async()=>{try{await api('/feedback/'+f.id,{body:{status:'done',note:n.value.trim()}});inbox=inbox.filter(x=>x!==f);drawInbox()}catch(e){$('inmsg').textContent=e.say||'That did not work. Try again.'}}),btn('Copy for Claude',()=>copyIn([f])));li.append(d,r);return li}))}
+const copyIn=L=>navigator.clipboard.writeText(forClaude(L)).then(()=>$('inmsg').textContent='Copied. Paste it into the chat with Claude.',()=>$('inmsg').textContent='Copying was blocked here.');$('inall').onclick=()=>copyIn(inbox);$('inre').onclick=loadInbox;
 
 /* ---------- views and saved state ---------- */
 function go(v){view=['one','finder','extract','set'].includes(v)?v:'one';for(const b of $('nav').children)b.setAttribute('aria-pressed',b.dataset.v===view);const src=view==='one'||view==='batch';$('f').hidden=!src;$('how').hidden=!src;for(const i of['batch','extract','finder','recut','lib','set'])$(i).hidden=view!==i;const solo=view==='finder'||view==='extract';$('desk').hidden=solo;document.querySelector('main').classList.toggle('solo',solo);$('gen').textContent=view==='batch'?'Add to queue':'Generate card';$('hand').hidden=view!=='one';if(view!=='batch')$('next').hidden=true;save()}
@@ -543,7 +599,7 @@ function demo(){const ps=mk(['City bus agencies are losing riders for a reason t
  return{id:'sample',sample:1,tag:'Frequent buses pull drivers out of cars---fare cuts fail.',ca:'Sample ',cb:'Author 26',cc:', made-up writer, “An Invented Article About Buses”, Sample Publication, 1-1-2026, https://example.com/buses',ct:{author:'Sample Author',quals:'made-up writer',title:'An Invented Article About Buses',publication:'Sample Publication',date:'1-1-2026',url:'https://example.com/buses'},ps,gaps:[],src:[],miss:0,note:''}}
 function start(d){let s=d&&d.v===1?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('evidencecutter'))}catch{}load(s);if(!card)card=demo();$('old').textContent='Paste a card here, from Word, Google Docs or plain text. Tag first, then the citation, then the text.';draw();drawQ();drawC();drawF();drawIn();drawX();count();go(view)}
 const hot=window.claude?.hot;hot?.snapshot?.(state);card=demo();draw();drawQ();drawC();go('one');clearTimeout(st);card=null;hot?.ready?hot.ready(start):start(hot?.data);if(!card)card=demo();
-if(!window.claude)$('off').hidden=false;window.claude?.use?.('sample').then(s=>{sample=s});window.claude?.use?.('downloads').then(d=>{dl=d;$('docx').hidden=$('docall').hidden=!d||!window.JSZip});
+if(SITE)startSite();window.claude?.use?.('sample').then(s=>{sample=s});window.claude?.use?.('downloads').then(d=>{dl=d;$('docx').hidden=$('docall').hidden=!d||!window.JSZip});
 
 }
 </script></body></html>
