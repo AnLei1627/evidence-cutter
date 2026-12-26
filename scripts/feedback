@@ -10,7 +10,7 @@
 import json, os, sys, urllib.request
 from pathlib import Path
 
-API = os.environ.get("EVIDENCE_API", "https://evidence-cutter.anlei-tutorboard.workers.dev")
+API = os.environ.get("EVIDENCE_API", "https://evidence-cutter.anlei1627.workers.dev")
 INBOX = Path(__file__).resolve().parent.parent / "feedback" / "inbox"
 PRE = "evidence-"
 

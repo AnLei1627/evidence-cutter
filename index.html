@@ -525,7 +525,7 @@ $('xcopy').onclick=()=>{const F="font-family:'Times New Roman',serif;color:#000;
  document.addEventListener('copy',h);const s=getSelection(),r=document.createRange();r.selectNodeContents($('xout'));s.removeAllRanges();s.addRange(r);try{document.execCommand('copy')}catch{}document.removeEventListener('copy',h);s.removeAllRanges();stat(ok?'Copied.':'Copying was blocked here. Select the text and copy it by hand.',!ok)};
 
 /* ---------- website version: Google sign-in and Claude through our own server ---------- */
-const API='https://evidence-cutter.anlei-tutorboard.workers.dev',GID='713192241319-fi73bdefja78qb8u9jbmh0u8n7ln1tj8.apps.googleusercontent.com',SITE=!window.claude,VERSION='2026-12-26';
+const API='https://evidence-cutter.anlei1627.workers.dev',GID='713192241319-fi73bdefja78qb8u9jbmh0u8n7ln1tj8.apps.googleusercontent.com',SITE=!window.claude,VERSION='2026-12-26';
 let me=null;const tok=()=>{try{return localStorage.getItem('ec.session')||''}catch{return''}},setTok=t=>{try{t?localStorage.setItem('ec.session',t):localStorage.removeItem('ec.session')}catch{}};
 async function api(path,o={}){let q;try{q=await fetch(API+path,{method:o.body?'POST':'GET',signal:o.signal,headers:{...(o.body?{'Content-Type':'application/json'}:{}),...(tok()?{Authorization:'Bearer '+tok()}:{})},body:o.body&&JSON.stringify(o.body)})}catch(e){throw e.name==='AbortError'?{code:'cancelled'}:{code:'offline',say:'The site’s server could not be reached. Check your connection and try again.'}}
  if(!q.ok){const e=await q.json().catch(()=>({}));if(q.status===401&&tok())signedOut('Your sign-in has expired. Sign in again.');throw{code:e.code||'upstream_error',say:e.say,status:q.status}}return q}

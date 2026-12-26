@@ -21,7 +21,7 @@ npx wrangler secret put ALLOWED_EMAILS      # 其他可以用的人，多個用�
 npx wrangler secret put ADMIN_TOKEN         # 選用：24 字以上的亂碼，給 scripts/feedback 用
 ```
 
-`deploy` 印出的網址要是 `https://evidence-cutter.anlei-tutorboard.workers.dev`。不一樣的話，改 `index.html` 裡的 `const API=`。
+`deploy` 印出的網址要是 `https://evidence-cutter.anlei1627.workers.dev`。不一樣的話，改 `index.html` 裡的 `const API=`。
 
 ## 3. Google 登入
 
